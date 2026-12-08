@@ -1,0 +1,35 @@
+=== DEC 7 DESIGN: SEQUENTIAL COMBINER vs SHRINCS.md:1105 DETERMINISTIC RETRY ===
+SHRINCS reference: SHRINCS/shrincs-bip@f6ec72bce4835a4b881a759c464c34c1aeb6d7a8
+
+1. Keygen: SHRINCS UXMSS-31 pk=48 B (1.68s)
+   P-521 x-only pk=66 B
+
+2. P-521 hedged Schnorr on IDENTICAL TapSighash msg_honest:
+   sig1=004be8dab03a19fc... (132 B, valid=True)
+   sig2=01d90a77ad09de25... (132 B, valid=True)
+   4 attempts -> 4 distinct valid P-521 signatures
+
+3. CONTROL — Parallel Concatenation P521(msg) || SHRINCS(msg) on retry at state_ctr=0:
+   len(sig_pqc) = 548 B | sig_pqc_1 == sig_pqc_2: True (0 chain leakage, SHRINCS.md:1105 PRESERVED)
+
+4. ATTACK — Dec 7 Sequential Combiner SHRINCS(msg || P521_sig) on retries of IDENTICAL msg_honest at state_ctr=0:
+   sig_pqc_1 == sig_pqc_2: False (SHRINCS.md:1105 BROKEN!)
+   Leaf (height=254, index=1):
+   After 1 retry(ies) (2 sigs on SAME tx): sum(min_idx)=169/240 -> exact forgery work = 2^44.72 H_grind evals
+   After 2 retry(ies) (3 sigs on SAME tx): sum(min_idx)=121/240 -> exact forgery work = 2^25.92 H_grind evals
+   After 3 retry(ies) (4 sigs on SAME tx): sum(min_idx)=100/240 -> exact forgery work = 2^20.87 H_grind evals
+
+5. EXECUTING LIVE END-TO-END FORGERY ON UNTOUCHED UTXO #2 (ZERO ACCESS TO sk_seed / sk_prf)...
+   [FORGED HYBRID SPEND OF UTXO #2] (using 4 leaked sigs on IDENTICAL UTXO #1 tx):
+     H_grind evals = 1,045,529 in 1.446s | len(forged_sig) = 548 B
+     shrincs_verify(msg_evil_utxo2 || forged_p521_sig, forged_sig, ctx, pk_shrincs) = True
+   [FORGED PURE-SHRINCS SPEND OF UTXO #2] (NO P-521 break needed if static key reused in pure leaf):
+     H_grind evals = 804,575 in 1.098s | shrincs_verify(msg_evil_utxo2, forged_pure, ctx, pk_shrincs) = True
+
+6. 200-TRIAL MONTE CARLO: EXACT FORGERY COST AFTER 1 RETRY (2 SIGS) & 2 RETRIES (3 SIGS)
+   1 retry (2 sigs on SAME tx):  min=25.52 b | p10=32.25 b | median=38.93 b | p90=45.09 b | max=52.13 b
+   Mean sum(min_idx) after 1 retry: 155.79 / 240
+   2 retries (3 sigs on SAME tx): min=17.61 b | p10=21.08 b | median=24.89 b | p90=28.82 b | max=35.87 b
+   (Compare: intact SHRINCS stateful security = 128.00 bits; single laptop CPU ~2^25 SHA256/s; single GPU ~2^35 SHA256/s)
+   Hybrid stateful (UXMSS depth 1)   : sig= 681 B | witness= 838 B | 1388 WU =  347 vB (parallel vs sequential delta: 0 B)
+   Hybrid stateless (SLH-DSA)        : sig=5910 B | witness=6067 B | 6617 WU = 1655 vB (parallel vs sequential delta: 0 B)
