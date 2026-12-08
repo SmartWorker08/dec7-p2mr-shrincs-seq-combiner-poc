@@ -1,7 +1,7 @@
 # Dec 7 Bitcoin Cryptography Upgrade Design: Sequential Hybrid Combiner Breaks SHRINCS Stateful Retry-Safety (`SHRINCS.md:1105`) and Static Backup Key Isolation
 
-- **Pathways Lead ID:** `[LEAD_ID_PLACEHOLDER]` (`case_id: signatures`, signer `bc1qlu2d87c6664yd98etlfrn0sszeyfzc7mdtesah`, handle `cool-turtle`)
-- **Pathways Lead API:** `[LEAD_URL_PLACEHOLDER]`
+- **Pathways Lead ID:** `lead_0mxefnmx073766ed7c9e81f7b` (`case_id: signatures`, signer `bc1qlu2d87c6664yd98etlfrn0sszeyfzc7mdtesah`, handle `cool-turtle`, `lead_sha256: d1849f5dc9601c84307d4fcc70543c0240a355dbd7c3e6cf5b5dc39175211329`)
+- **Pathways Lead API:** https://pathwaysbtc.com/api/leads/lead_0mxefnmx073766ed7c9e81f7b
 - **Date:** 2026-12-08
 - **Target part of the Dec 7 design:** Leaf version (b) (`PQC leaves`) — specifically the **sequentially combined `P-521 + SHRINCS` hybrid** (`SHRINCS(msg || P521_sig)`) paired with SHRINCS's compact **stateful FXMSS/WOTS+C** path and a **static SHRINCS backup key** across ECC addresses.
 
@@ -79,7 +79,7 @@ Any implementation of the Dec 7 hybrid leaf under `t/3288`'s sequential combiner
 # 1. Fetch unmodified SHRINCS reference implementation at the exact commit linked in t/3338
 curl -sLO https://raw.githubusercontent.com/SHRINCS/shrincs-bip/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8/impl/shrincs.py
 
-# 2. Run verify_seq_combiner_break.py (attached in this gist) — pure Python 3 stdlib, zero external deps
+# 2. Run verify_seq_combiner_break.py (in this repository) — pure Python 3 stdlib, zero external deps
 python3 verify_seq_combiner_break.py
 ```
 
